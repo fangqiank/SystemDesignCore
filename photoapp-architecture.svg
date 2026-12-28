@@ -1,0 +1,199 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="800" viewBox="0 0 1360 800">
+  <defs>
+    <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7dd3fc"/><stop offset="100%" stop-color="#0ea5e9"/>
+    </linearGradient>
+    <linearGradient id="purpleG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#c084fc"/><stop offset="100%" stop-color="#7c3aed"/>
+    </linearGradient>
+    <linearGradient id="orangeG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fdba74"/><stop offset="100%" stop-color="#ea580c"/>
+    </linearGradient>
+    <linearGradient id="blueG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#93c5fd"/><stop offset="100%" stop-color="#2563eb"/>
+    </linearGradient>
+    <linearGradient id="greenG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#86efac"/><stop offset="100%" stop-color="#16a34a"/>
+    </linearGradient>
+    <marker id="arrowSky" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#0ea5e9"/>
+    </marker>
+    <marker id="arrowPurple" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arrowOrange" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#ea580c"/>
+    </marker>
+    <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#2563eb"/>
+    </marker>
+    <marker id="arrowTeal" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#35495e"/>
+    </marker>
+    <style>
+      .flow-line-sky { stroke-dasharray:8,4; animation:dashS 0.5s linear infinite; }
+      @keyframes dashS { to { stroke-dashoffset:-12; } }
+      .flow-line-purple { stroke-dasharray:8,4; animation:dashP 0.5s linear infinite; }
+      @keyframes dashP { to { stroke-dashoffset:-12; } }
+      .flow-line-orange { stroke-dasharray:8,4; animation:dashO 0.5s linear infinite; }
+      @keyframes dashO { to { stroke-dashoffset:-12; } }
+      .flow-line-blue { stroke-dasharray:8,4; animation:dashB 0.5s linear infinite; }
+      @keyframes dashB { to { stroke-dashoffset:-12; } }
+      .flow-line-teal { stroke-dasharray:8,4; animation:dashT 0.5s linear infinite; }
+      @keyframes dashT { to { stroke-dashoffset:-12; } }
+      text { font-family:"Microsoft YaHei","PingFang SC",Arial,sans-serif; }
+      .body { font-size:12px; fill:#374151; }
+    </style>
+  </defs>
+
+  <rect width="1360" height="800" fill="#ffffff"/>
+
+  <!-- 标题 -->
+  <text x="680" y="46" text-anchor="middle" font-size="26" font-weight="bold" fill="#111827">PhotoApp — 系统设计核心概念 Demo 架构</text>
+  <text x="680" y="74" text-anchor="middle" font-size="14" fill="#6b7280">.NET 11 Minimal API · EF Core · SSE · Consistent Hashing · CAP · Back-of-Envelope</text>
+
+  <!-- ═══ 流程线（底层浅色 + 顶层动画） ═══ -->
+  <!-- SPA → API -->
+  <path d="M290,400 L368,400" stroke="#e0f2fe" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M290,400 L368,400" class="flow-line-sky" stroke="#0ea5e9" stroke-width="3" fill="none" marker-end="url(#arrowSky)" stroke-linecap="round"/>
+  <!-- API → FeedService -->
+  <path d="M650,330 L748,240" stroke="#ffedd5" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M650,330 L748,240" class="flow-line-orange" stroke="#ea580c" stroke-width="3" fill="none" marker-end="url(#arrowOrange)" stroke-linecap="round"/>
+  <!-- API → NotificationChannel -->
+  <path d="M650,420 L748,378" stroke="#ffedd5" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M650,420 L748,378" class="flow-line-orange" stroke="#ea580c" stroke-width="3" fill="none" marker-end="url(#arrowOrange)" stroke-linecap="round"/>
+  <!-- API → PrivacyReplica -->
+  <path d="M650,510 L748,515" stroke="#ffedd5" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M650,510 L748,515" class="flow-line-orange" stroke="#ea580c" stroke-width="3" fill="none" marker-end="url(#arrowOrange)" stroke-linecap="round"/>
+  <!-- API → EF Core（查询/事务） -->
+  <path d="M505,582 L505,718 L1215,718 L1215,474" stroke="#dbeafe" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M505,582 L505,718 L1215,718 L1215,474" class="flow-line-blue" stroke="#2563eb" stroke-width="3" fill="none" marker-end="url(#arrowBlue)" stroke-linecap="round"/>
+  <!-- API → Sharding 环（纯计算演示） -->
+  <path d="M620,582 L620,680 L1215,680 L1215,614" stroke="#dcfce7" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M620,582 L620,680 L1215,680 L1215,614" class="flow-line-green-x" stroke="#16a34a" stroke-width="3" stroke-dasharray="8,4" fill="none" marker-end="url(#arrowBlue)" stroke-linecap="round"/>
+  <!-- FeedService → IMemoryCache -->
+  <path d="M1030,225 L1108,225" stroke="#dbeafe" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M1030,225 L1108,225" class="flow-line-blue" stroke="#2563eb" stroke-width="3" fill="none" marker-end="url(#arrowBlue)" stroke-linecap="round"/>
+  <!-- FeedService → EF Core -->
+  <path d="M1030,262 L1108,330" stroke="#dbeafe" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M1030,262 L1108,330" class="flow-line-blue" stroke="#2563eb" stroke-width="3" fill="none" marker-end="url(#arrowBlue)" stroke-linecap="round"/>
+  <!-- NotificationChannel → SPA（SSE 回推，虚线回环） -->
+  <path d="M750,355 L700,355 L700,130 L165,130 L165,298" stroke="#d1fae5" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M750,355 L700,355 L700,130 L165,130 L165,298" class="flow-line-teal" stroke="#35495e" stroke-width="3" fill="none" marker-end="url(#arrowTeal)" stroke-linecap="round"/>
+  <text x="432" y="122" text-anchor="middle" font-size="12" fill="#35495e">text/event-stream（有人赞了你）</text>
+
+  <!-- ═══ 模块卡片 ═══ -->
+  <!-- SPA 客户端 -->
+  <g transform="translate(40,300)">
+    <rect width="250" height="230" rx="12" fill="#f0f9ff" stroke="#0ea5e9" stroke-width="2"/>
+    <rect width="250" height="35" rx="12" fill="url(#skyG)"/>
+    <text x="125" y="24" text-anchor="middle" font-size="14" font-weight="bold" fill="#ffffff">浏览器 SPA（单文件）</text>
+    <text x="16" y="62" class="body">· 登录换 JWT（alice / bob）</text>
+    <text x="16" y="88" class="body">· feed 加载更多（游标）</text>
+    <text x="16" y="114" class="body">· ❤ 点赞 → 事务 + 409 去重</text>
+    <text x="16" y="140" class="body">· EventSource 订阅 SSE 通知</text>
+    <text x="16" y="166" class="body">· CAP 演示面板（隐私开关）</text>
+    <text x="16" y="192" class="body">· 一致性哈希 / 数字估算面板</text>
+    <text x="16" y="218" class="body" fill="#6b7280">wwwroot/index.html · 无构建链</text>
+  </g>
+
+  <!-- Minimal API -->
+  <g transform="translate(370,250)">
+    <rect width="280" height="330" rx="12" fill="#faf5ff" stroke="#a855f7" stroke-width="2"/>
+    <rect width="280" height="35" rx="12" fill="url(#purpleG)"/>
+    <text x="140" y="24" text-anchor="middle" font-size="14" font-weight="bold" fill="#ffffff">Minimal API 端点</text>
+    <text x="16" y="60" class="body">POST  /auth/token（JWT 签发）</text>
+    <text x="16" y="86" class="body">GET   /feed?cursor（游标分页）</text>
+    <text x="16" y="112" class="body">POST  /posts（身份取自 JWT）</text>
+    <text x="16" y="138" class="body">POST  /posts/{id}/likes（事务）</text>
+    <text x="16" y="164" class="body">POST  /authors/{id}/privacy（CAP 写）</text>
+    <text x="16" y="190" class="body">GET   /authors/{id}/posts（强一致）</text>
+    <text x="16" y="216" class="body">GET   /authors/{id}/consistency</text>
+    <text x="16" y="242" class="body">GET   /sharding/rebalance</text>
+    <text x="16" y="268" class="body">GET   /estimates</text>
+    <text x="16" y="294" class="body">GET   /notifications/stream（SSE）</text>
+    <text x="16" y="318" class="body" fill="#6b7280">JWT Bearer · ?access_token= 仅限 SSE</text>
+  </g>
+
+  <!-- FeedService -->
+  <g transform="translate(750,170)">
+    <rect width="280" height="120" rx="12" fill="#fff7ed" stroke="#f97316" stroke-width="2"/>
+    <rect width="280" height="35" rx="12" fill="url(#orangeG)"/>
+    <text x="140" y="24" text-anchor="middle" font-size="14" font-weight="bold" fill="#ffffff">FeedService（cache-aside）</text>
+    <text x="16" y="62" class="body">· 缓存 → 未命中查库 → TTL 回写</text>
+    <text x="16" y="88" class="body">· 游标分页（CreatedAt 递减）· 副本过滤</text>
+    <text x="16" y="110" class="body" fill="#6b7280">容忍旧数据（最终一致读）</text>
+  </g>
+
+  <!-- NotificationChannel -->
+  <g transform="translate(750,320)">
+    <rect width="280" height="110" rx="12" fill="#fff7ed" stroke="#f97316" stroke-width="2"/>
+    <rect width="280" height="35" rx="12" fill="url(#orangeG)"/>
+    <text x="140" y="24" text-anchor="middle" font-size="14" font-weight="bold" fill="#ffffff">NotificationChannel（SSE）</text>
+    <text x="16" y="62" class="body">· System.Threading.Channels 每用户队列</text>
+    <text x="16" y="88" class="body">· 点赞 Publish → 断开自动清理</text>
+  </g>
+
+  <!-- PrivacyReplica -->
+  <g transform="translate(750,460)">
+    <rect width="280" height="110" rx="12" fill="#fff7ed" stroke="#f97316" stroke-width="2"/>
+    <rect width="280" height="35" rx="12" fill="url(#orangeG)"/>
+    <text x="140" y="24" text-anchor="middle" font-size="14" font-weight="bold" fill="#ffffff">PrivacyReplica（异步副本）</text>
+    <text x="16" y="62" class="body">· ~5s 复制滞后 · 最新值槽位防乱序</text>
+    <text x="16" y="88" class="body" fill="#6b7280">权限读主库（强一致）· feed 读副本（AP）</text>
+  </g>
+
+  <!-- IMemoryCache -->
+  <g transform="translate(1110,170)">
+    <rect width="210" height="110" rx="12" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+    <rect width="210" height="35" rx="12" fill="url(#blueG)"/>
+    <text x="105" y="24" text-anchor="middle" font-size="14" font-weight="bold" fill="#ffffff">IMemoryCache</text>
+    <text x="14" y="62" class="body">· TTL 30s + 随机抖动</text>
+    <text x="14" y="88" class="body" fill="#6b7280">防击穿 · 写路径失效</text>
+  </g>
+
+  <!-- EF Core + SQLite -->
+  <g transform="translate(1110,300)">
+    <rect width="210" height="170" rx="12" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+    <rect width="210" height="35" rx="12" fill="url(#blueG)"/>
+    <text x="105" y="24" text-anchor="middle" font-size="14" font-weight="bold" fill="#ffffff">EF Core + SQLite</text>
+    <text x="14" y="62" class="body">· Author / Post / Like 规范化</text>
+    <text x="14" y="88" class="body">· 唯一索引：email、(Post,User)</text>
+    <text x="14" y="114" class="body">· 复合索引 (AuthorId,CreatedAt)</text>
+    <text x="14" y="140" class="body" fill="#6b7280">事务：点赞记录 + 计数同生共死</text>
+    <text x="14" y="160" class="body" fill="#6b7280">生产默认 Postgres</text>
+  </g>
+
+  <!-- Sharding 环 -->
+  <g transform="translate(1110,490)">
+    <rect width="210" height="120" rx="12" fill="#f0fdf4" stroke="#22c55e" stroke-width="2"/>
+    <rect width="210" height="35" rx="12" fill="url(#greenG)"/>
+    <text x="105" y="24" text-anchor="middle" font-size="14" font-weight="bold" fill="#ffffff">一致性哈希环</text>
+    <text x="14" y="62" class="body">· SHA-256 + 100 虚拟节点/服务器</text>
+    <text x="14" y="88" class="body">· hash%N 全量搬家 vs 环迁一小段</text>
+    <text x="14" y="110" class="body" fill="#6b7280">GET /sharding/rebalance 可运行</text>
+  </g>
+
+  <!-- 底部说明 + 图例 -->
+  <g transform="translate(40,640)">
+    <rect width="640" height="130" rx="12" fill="#f9fafb" stroke="#d1d5db" stroke-width="1"/>
+    <text x="20" y="30" font-size="13" font-weight="bold" fill="#111827">主数据流</text>
+    <text x="20" y="56" class="body">登录换 JWT → feed 游标分页（缓存命中直接返回）→ 点赞（事务 + SSE 推送）</text>
+    <text x="20" y="80" class="body">隐私写主库 → 副本延迟收敛：权限检查强一致拒绝，feed 容忍几秒旧数据</text>
+    <text x="20" y="104" class="body">扩容模拟对比迁移量 · 估算（2万 QPS / 696TB·年）→ 决定缓存与对象存储选型</text>
+    <text x="20" y="122" class="body" fill="#9ca3af">GitHub 静态渲染 SVG 无动画 —— 浏览器打开本文件可见流动效果</text>
+  </g>
+
+  <g transform="translate(720,640)">
+    <rect width="600" height="130" rx="12" fill="#f9fafb" stroke="#d1d5db" stroke-width="1"/>
+    <text x="20" y="30" font-size="13" font-weight="bold" fill="#111827">图例 Legend</text>
+    <rect x="20" y="46" width="18" height="12" rx="3" fill="#0ea5e9"/><text x="46" y="57" class="body">客户端 / 前端</text>
+    <rect x="160" y="46" width="18" height="12" rx="3" fill="#7c3aed"/><text x="186" y="57" class="body">API / 接口</text>
+    <rect x="290" y="46" width="18" height="12" rx="3" fill="#ea580c"/><text x="316" y="57" class="body">服务 / 逻辑</text>
+    <rect x="430" y="46" width="18" height="12" rx="3" fill="#2563eb"/><text x="456" y="57" class="body">存储 / 数据</text>
+    <rect x="20" y="78" width="18" height="12" rx="3" fill="#16a34a"/><text x="46" y="89" class="body">算法 / 模拟</text>
+    <rect x="160" y="78" width="18" height="12" rx="3" fill="#35495e"/><text x="186" y="89" class="body">SSE 回推通道</text>
+    <text x="290" y="89" class="body" fill="#6b7280">虚线 = 流动动画方向</text>
+    <text x="20" y="116" class="body" fill="#6b7280">单项目 5 文件：Program.cs · Models.cs · wwwroot/index.html · README · 本图</text>
+  </g>
+</svg>

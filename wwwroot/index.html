@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PhotoApp — 系统设计核心概念 demo</title>
+<style>
+  :root { --accent:#e5484d; --bg:#111; --card:#1c1c1e; --line:#333; --text:#eee; --dim:#999; }
+  * { box-sizing:border-box; margin:0; }
+  body { background:var(--bg); color:var(--text); font:15px/1.5 system-ui,sans-serif; max-width:560px; margin:0 auto; padding:16px; }
+  h1 { font-size:18px; margin-bottom:4px; }
+  .hint { color:var(--dim); font-size:12px; margin-bottom:16px; }
+  button { background:var(--card); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:8px 14px; cursor:pointer; font-size:14px; }
+  button:hover { border-color:var(--accent); }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  header { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
+  .post { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px; margin-bottom:10px; }
+  .post .meta { color:var(--dim); font-size:12px; }
+  .post .caption { margin:4px 0 8px; }
+  .like { padding:4px 12px; }
+  .like.liked { color:var(--accent); border-color:var(--accent); }
+  #feed { margin-top:12px; }
+  #more { width:100%; margin:8px 0 24px; }
+  #notif { position:fixed; right:16px; top:16px; width:280px; max-height:40vh; overflow:auto; }
+  .toast { background:#2a1a1a; border:1px solid var(--accent); border-radius:8px; padding:8px 10px; font-size:13px; margin-bottom:8px; }
+  .toast b { color:var(--accent); }
+  .err { color:var(--accent); font-size:13px; margin:8px 0; }
+  .out { margin-top:8px; font-size:12px; white-space:pre-wrap; color:var(--dim); }
+</style>
+</head>
+<body>
+<header>
+  <h1>📸 PhotoApp</h1>
+  <button id="login" class="primary">登录为 alice</button>
+</header>
+<p class="hint">
+  每个功能对应一个系统设计概念：登录=JWT · 列表=游标分页 · ❤=事务+缓存失效 ·
+  右上角=SSE 实时推送（不需要轮询，页面打开时"有人赞了你"会自己弹出来）
+</p>
+<p class="err" id="err"></p>
+
+<div id="notif"></div>
+
+<div class="post">
+  <b>🛡️ CAP 演示 — Alice 的隐私开关</b>
+  <p class="hint">写主库立即生效，副本 ~5 秒后追上：权限检查读主库（强一致），feed 过滤读副本（容忍旧数据）。
+  设为私密后，立即访问主页会被拒（403），但 feed 里 Alice 的帖子要等副本追上才消失。</p>
+  <button id="setPrivate">🔒 设为私密</button>
+  <button id="openProfile">🛡️ 以 bob 身份访问主页</button>
+  <button id="compare">🔍 主库 vs 副本</button>
+  <pre id="capOut" class="out"></pre>
+</div>
+
+<div class="post">
+  <b>⚖️ 一致性哈希演示 — 加 1 个节点，多少 key 要搬家？</b>
+  <p class="hint">hash%N：扩容后 mod 全变，几乎全部 key 要迁移；环：每台服务器放 100 个虚拟节点，新节点只接管它与前一个节点之间的一小段（~1/新节点数）。</p>
+  <button id="shard34">模拟 3 → 4 台</button>
+  <button id="shard89">模拟 8 → 9 台</button>
+  <pre id="shardOut" class="out"></pre>
+</div>
+
+<div class="post">
+  <b>🧮 数字估算演示 — 每个数字推动一个设计决策</b>
+  <p class="hint">1亿 DAU × 20 次/天 → QPS；100万帖/天 × 2MB → 存储增长。估算用 10万秒/天 取整，只要数量级。</p>
+  <button id="calc">🧮 算一算</button>
+  <pre id="calcOut" class="out"></pre>
+</div>
+
+<div id="feed"></div>
+<button id="more" hidden>加载更多（cursor 分页）</button>
+
+<script type="module">
+const $ = s => document.querySelector(s);
+const state = { token: null, cursor: null };
+
+const api = async (path, opts = {}) => {
+  const res = await fetch(path, {
+    ...opts,
+    headers: { 'Content-Type': 'application/json',
+               ...(state.token && { Authorization: `Bearer ${state.token}` }) },
+  });
+  if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
+  return res.json();
+};
+
+// 概念①：JWT — 登录换 token，之后所有请求带上它证明"我是 alice"
+$('#login').onclick = async () => {
+  const { token } = await api(`/auth/token?userId=alice`, { method: 'POST' });
+  state.token = token;
+  $('#login').textContent = '✅ alice';
+  $('#err').textContent = '';
+  state.cursor = null;
+  $('#feed').innerHTML = '';
+  await loadFeed();
+  openNotifications();
+};
+
+// 概念④：游标分页 — 每次拿下一页的 nextCursor，翻页不重复
+async function loadFeed() {
+  const q = state.cursor ? `?cursor=${state.cursor}` : '';
+  const page = await api(`/feed${q}`);
+  state.cursor = page.nextCursor;
+  for (const p of page.items) $('#feed').append(renderPost(p));
+  $('#more').hidden = !state.cursor;
+}
+$('#more').onclick = loadFeed;
+
+function renderPost(p) {
+  const div = document.createElement('div');
+  div.className = 'post';
+  // caption 是用户输入：textContent 赋值防存储型 XSS（innerHTML 拼接会执行 <script>）
+  const meta = document.createElement('div');
+  meta.className = 'meta';
+  meta.textContent = `${p.author} · ${new Date(p.createdAt).toLocaleString()}`;
+  const cap = document.createElement('div');
+  cap.className = 'caption';
+  cap.textContent = p.caption;
+  div.append(meta, cap);
+  const btn = document.createElement('button');
+  btn.className = 'like';
+  btn.textContent = `❤ ${p.likeCount}`;
+  btn.onclick = async () => {
+    // 概念②：点赞在服务端是一个事务（记录+计数同生共死）
+    // 概念⑤：服务端按 hash(userId) 路由到 shard，返回在响应里
+    try {
+      const r = await api(`/posts/${p.id}/likes`, { method: 'POST' });
+      btn.textContent = `❤ ${r.likeCount}`;
+      btn.classList.add('liked');
+      btn.disabled = true;
+    } catch (e) { $('#err').textContent = e.message; }
+  };
+  div.append(btn);
+  return div;
+}
+
+// 概念⑥：CAP — 同一份数据，权限检查强一致、feed 容忍旧数据
+const capOut = $('#capOut');
+$('#setPrivate').onclick = async () => {
+  capOut.textContent = '已写主库: ' + JSON.stringify(await api('/authors/1/privacy?isPrivate=true', { method: 'POST' }))
+    + '\n→ 现在点「访问主页」看强一致拒绝；点「对比」看副本滞后；feed 里 Alice 的帖子 ~5s 后消失';
+};
+$('#openProfile').onclick = async () => {
+  // bob 视角：viewer 从 JWT 取，所以签一个 bob 的 token 来发这个请求
+  const { token } = await api('/auth/token?userId=bob', { method: 'POST' });
+  const res = await fetch('/authors/1/posts', { headers: { Authorization: `Bearer ${token}` } });
+  const verdict = res.status === 403 ? 'DENIED (403)' : `ALLOWED (${res.status})`;
+  capOut.textContent = `${verdict}: ` + JSON.stringify(await res.json()); // 403 body 带 primary/replica 对照
+};
+$('#compare').onclick = async () => {
+  const r = await api('/authors/1/consistency');
+  capOut.textContent = JSON.stringify(r, null, 1) + (r.converged ? '' : '\n(未收敛：副本还是旧值，~5s 后追平)');
+};
+
+// 概念⑤续：一致性哈希 — 对比 hash%N 与环在扩容时的迁移量
+const showRebalance = async from => {
+  const r = await api(`/sharding/rebalance?from=${from}&keys=10000`);
+  $('#shardOut').textContent =
+    `${r.keys} 个 key，集群 ${r.from} → ${r.to} 台：\n` +
+    `hash%N 要迁移 ${r.naive.moved} 个（${(r.naive.ratio * 100).toFixed(1)}%，${r.naive.expected}）\n` +
+    `一致性哈希要迁移 ${r.ring.moved} 个（${(r.ring.ratio * 100).toFixed(1)}%，${r.ring.expected}）`;
+};
+$('#shard34').onclick = () => showRebalance(3);
+$('#shard89').onclick = () => showRebalance(8);
+
+// 概念⑧：数字估算 — 估负载，对比单机容量，再决定要不要缓存/分片/对象存储
+$('#calc').onclick = async () => {
+  const r = await api('/estimates');
+  $('#calcOut').textContent =
+    `【读负载】${(r.inputs.dau / 1e8)}亿 DAU × ${r.inputs.feedsPerDay} 次/天 ÷ 10万秒\n` +
+    `  feed 平均 ${r.read.feedQpsAvg.toLocaleString()} QPS，峰值 ~${r.read.feedQpsPeak.toLocaleString()} QPS\n` +
+    `  ${r.read.verdict}\n` +
+    `【存储】${(r.inputs.photosPerDay / 1e6)}百万帖/天 × ${r.inputs.photoMb}MB\n` +
+    `  ${r.storage.verdict}`;
+};
+
+// 概念③：SSE — 一条长连接，服务端推、客户端收；断线自动重连是 EventSource 免费的
+function openNotifications() {
+  const es = new EventSource(`/notifications/stream?access_token=${state.token}`);
+  es.addEventListener('like', ev => {
+    const n = JSON.parse(ev.data);
+    const t = document.createElement('div');
+    t.className = 'toast';
+    t.innerHTML = `<b>${n.from}</b> 赞了「${n.caption}」`;
+    $('#notif').prepend(t);
+    setTimeout(() => t.remove(), 8000);
+  });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+# Build outputs
+**/bin/
+**/obj/
+*.user
+.vs/
+
+# Local-only
+CLAUDE.md
+.env*
+photoapp.db*
+.archify/
+
+# Local check artifacts
+*-check.png
+svg-preview.png
